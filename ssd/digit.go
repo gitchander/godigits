@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image/color"
 	"os"
 	"path/filepath"
@@ -34,6 +35,25 @@ func digitBounds(size float64) gg.Point {
 }
 
 func makeImage() {
+
+	dirName := "images"
+	err := os.Mkdir(dirName, os.ModePerm)
+	if !(os.IsExist(err)) {
+		checkError(err)
+	}
+
+	const (
+		min = -19
+		max = +19
+	)
+	ds := utils.MakeInts(min, (max + 1), 1)
+
+	filename := filepath.Join(dirName, "digits_matrix.png")
+	err = makeDigitsImageMatrix(filename, ds, 13, 3, 128)
+	checkError(err)
+}
+
+func makeGenImage() {
 	var (
 		//size float64 = 16
 		//size float64 = 32
@@ -50,28 +70,46 @@ func makeImage() {
 		checkError(err)
 	}
 
-	if false {
-		var (
-			//ds = serialInts(25)
-			ds = generateDigits()
-		)
+	var (
+		//ds = serialInts(25)
+		ds = generateDigits()
+	)
 
-		filename := filepath.Join(dirName, "digits.png")
-		err = makeDigitsImage(filename, ds, size)
+	fmt.Println("total digits:", len(ds))
+
+	filename := filepath.Join(dirName, "digits.png")
+	err = makeDigitsImage(filename, ds, size)
+	checkError(err)
+}
+
+func makeGenSpecImage() {
+	var (
+		//size float64 = 16
+		//size float64 = 32
+		//size float64 = 64
+		//size float64 = 128
+		//size float64 = 256
+
+		size float64 = 84
+	)
+
+	dirName := "images"
+	err := os.Mkdir(dirName, os.ModePerm)
+	if !(os.IsExist(err)) {
 		checkError(err)
 	}
 
-	{
-		const (
-			min = -19
-			max = +19
-		)
-		ds := utils.MakeInts(min, (max + 1), 1)
+	var (
+		//ds = serialInts(25)
+		//ds = generateDigits()
+		ds = generateSpecialCandidates()
+	)
 
-		filename := filepath.Join(dirName, "digits_matrix.png")
-		err = makeDigitsImageMatrix(filename, ds, 13, 3, 128)
-		checkError(err)
-	}
+	fmt.Println("total digits:", len(ds))
+
+	filename := filepath.Join(dirName, "spec_digits.png")
+	err = makeDigitsImage(filename, ds, size)
+	checkError(err)
 }
 
 func makeDigitsImage(filename string, digits []uint8, size float64) error {

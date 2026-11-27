@@ -2,5 +2,7 @@ package main
 
 func main() {
 	//makeImagesSSD()
-	makeImage()
+	//makeImage()
+	makeGenImage()
+	makeGenSpecImage()
 }

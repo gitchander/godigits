@@ -100,9 +100,10 @@ func makeGenSpecImage() {
 	}
 
 	var (
-		//ds = serialInts(25)
+		//ds = serialUint8s(25)
 		//ds = generateDigits()
-		ds = generateSpecialCandidates()
+		//ds = generateSpecialCandidates1()
+		ds = generateSpecialCandidates3()
 	)
 
 	fmt.Println("total digits:", len(ds))

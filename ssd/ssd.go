@@ -7,86 +7,13 @@ import (
 	"github.com/gitchander/godigits/utils/gobits"
 )
 
-// ------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
 // Seven-segment display
 // https://en.wikipedia.org/wiki/Seven-segment_display
-// ------------------------------------------------------------------------------
-
-//     +-----------+
-//   x       a       x
-// +   +-----------+   +
-// |   |           |   |
-// |   |           |   |
-// | f |           | b |
-// |   |           |   |
-// |   |           |   |
-// +   +-----------+   +
-//   x       g       x
-// +   +-----------+   +
-// |   |           |   |
-// |   |           |   |
-// | e |           | c |
-// |   |           |   |
-// |   |           |   |
-// +   +-----------+   +
-//   x       d       x
-//     +-----------+
-
-// ------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
 
 /*
 
-```text
-   a
- f   b
-   g
- e   c
-   d
-```
-
-```text
-    +-----------+
-  x       a       x
-+   +-----------+   +
-|   |           |   |
-|   |           |   |
-| f |           | b |
-|   |           |   |
-|   |           |   |
-+   +-----------+   +
-  x       g       x
-+   +-----------+   +
-|   |           |   |
-|   |           |   |
-| e |           | c |
-|   |           |   |
-|   |           |   |
-+   +-----------+   +
-  x       d       x
-    +-----------+
-```
-
-```text
-    +-----------+
-    |     a     |
-+---+-----------+---+
-|   |           |   |
-|   |           |   |
-| f |           | b |
-|   |           |   |
-|   |           |   |
-+---+-----------+---+
-    |     g     |
-+---+-----------+---+
-|   |           |   |
-|   |           |   |
-| e |           | c |
-|   |           |   |
-|   |           |   |
-+---+-----------+---+
-    |     d     |
-    +-----------+
-```
 
 ```text
 
@@ -116,11 +43,11 @@ import (
 
 //------------------------------------------------------------------------------
 
-func charToIndex(b byte) int {
-	if ('a' <= b) && (b <= 'g') {
-		return int(b - 'a')
+func charToIndex(char byte) int {
+	if ('a' <= char) && (char <= 'g') {
+		return int(char - 'a')
 	}
-	err := fmt.Errorf("invalid segment %c", b)
+	err := fmt.Errorf("invalid segment %c", char)
 	panic(err)
 }
 
@@ -132,8 +59,74 @@ func runeToIndex(r byte) int {
 	panic(err)
 }
 
+//------------------------------------------------------------------------------
+
 func segmentIsOn(x uint8, b byte) bool {
 	return gobits.GetBit(x, charToIndex(b)) == 1
+}
+
+//------------------------------------------------------------------------------
+
+func onNumber(x uint8) int {
+	all := []byte("abcdefg")
+	var totalOn int
+	for _, b := range all {
+		if segmentIsOn(x, b) {
+			totalOn++
+		}
+	}
+	return totalOn
+}
+
+//------------------------------------------------------------------------------
+
+// isConnected перевіряє, чи утворюють усі ввімкнені сегменти єдину суцільну фігуру
+func isConnected(x uint8) bool {
+	if x == 0 {
+		return true // порожній індикатор (NULL)
+	}
+
+	// Знаходимо перший увімкнений сегмент як стартову точку обходу
+	all := []byte("abcdefg")
+	var start byte
+	var totalOn int
+	for _, b := range all {
+		if segmentIsOn(x, b) {
+			if start == 0 {
+				start = b
+			}
+			totalOn++
+		}
+	}
+
+	// Обхід графа в ширину (BFS) через фізичні контакти сегментів
+	adj := map[byte]string{
+		'a': "bf",
+		'b': "acg",
+		'c': "bdg",
+		'd': "ce",
+		'e': "dfg",
+		'f': "aeg",
+		'g': "bcef",
+	}
+
+	visited := make(map[byte]bool)
+	queue := []byte{start}
+	visited[start] = true
+
+	for len(queue) > 0 {
+		curr := queue[0]
+		queue = queue[1:]
+
+		for _, next := range []byte(adj[curr]) {
+			if segmentIsOn(x, next) && !visited[next] {
+				visited[next] = true
+				queue = append(queue, next)
+			}
+		}
+	}
+
+	return len(visited) == totalOn
 }
 
 func flipSegmentsVertical(x uint8) uint8 {
@@ -157,7 +150,8 @@ func flipSegmentsVertical(x uint8) uint8 {
 	return x
 }
 
-// ------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
+
 func printableSSD(x uint8, prefix string) string {
 	const (
 		filler = ' '

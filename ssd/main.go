@@ -1,7 +1,7 @@
 package main
 
 func main() {
-	makeImagesSSD()
+	//makeImagesSSD()
 	makeImage()
 	makeGenImage()
 	makeGenSpecImage()

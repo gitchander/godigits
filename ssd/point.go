@@ -1,6 +1,8 @@
 package main
 
 import (
+	"math"
+
 	"github.com/gitchander/godigits/geom"
 )
 
@@ -11,6 +13,21 @@ func Pt(x, y float64) Point2f {
 		X: x,
 		Y: y,
 	}
+}
+
+func pointNorm(p Point2f) Point2f {
+	return p.DivScalar(math.Hypot(p.X, p.Y))
+}
+
+func lineNorm(a, b Point2f) Point2f {
+	n := Point2f{
+		X: (b.Y - a.Y),
+		Y: -(b.X - a.X),
+	}
+	hyp := math.Hypot(n.X, n.Y)
+	n = n.DivScalar(hyp)
+	//n = pointMulScalar(n, -1)
+	return n
 }
 
 //------------------------------------------------------------------------------
